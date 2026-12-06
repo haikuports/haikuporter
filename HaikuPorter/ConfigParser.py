@@ -128,7 +128,7 @@ class ConfigParser(object):
 							'"%s" for key %s, expected an <integer> value'
 							% (filename, valueString, key))
 			elif attrType in [list, ProvidesList, RequiresList]:
-				values = [v.split('#')[0].strip() for v in valueString.splitlines()]
+				values = [v.strip() for v in valueString.splitlines()]
 				values = [v for v in values if len(v) > 0]
 				# explicitly protect against '-' in names of provides or
 				# requires declarations
