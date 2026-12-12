@@ -6,6 +6,7 @@
 # -- Modules ------------------------------------------------------------------
 
 import functools
+import re
 from subprocess import CalledProcessError, check_output
 
 from .RecipeTypes import (AllowNetworkMode, Architectures, Extendable, LinesOfText,
@@ -45,6 +46,9 @@ class ConfigParser(object):
 
 		self.entriesByExtension = {}
 		self.definedPhases = []
+
+		commentPattern = re.compile(r'^#|\s#')
+			# for filtering comments from the list values in recipes
 
 		lines = output.splitlines()
 		for line in lines:
@@ -128,7 +132,7 @@ class ConfigParser(object):
 							'"%s" for key %s, expected an <integer> value'
 							% (filename, valueString, key))
 			elif attrType in [list, ProvidesList, RequiresList]:
-				values = [v.strip() for v in valueString.splitlines()]
+				values = [commentPattern.split(v)[0].strip() for v in valueString.splitlines()]
 				values = [v for v in values if len(v) > 0]
 				# explicitly protect against '-' in names of provides or
 				# requires declarations
