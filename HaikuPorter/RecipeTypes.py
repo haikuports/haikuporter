@@ -14,6 +14,7 @@ class MachineArchitecture(str):
 	M68K = 'm68k'
 	PPC = 'ppc'
 	PPC64 = 'ppc64'
+	PPC64LE = 'ppc64le'
 	RISCV64 = 'riscv64'
 	SPARC = 'sparc'
 	X86 = 'x86'
@@ -29,6 +30,7 @@ class MachineArchitecture(str):
 			Architectures.M68K,
 			Architectures.PPC,
 			Architectures.PPC64,
+			Architectures.PPC64LE,
 			Architectures.RISCV64,
 			Architectures.SPARC,
 			Architectures.X86,
@@ -46,6 +48,7 @@ class MachineArchitecture(str):
 			Architectures.M68K: 'm68k-unknown-haiku',
 			Architectures.PPC: 'powerpc-apple-haiku',
 			Architectures.PPC64: 'powerpc64-unknown-haiku',
+			Architectures.PPC64LE: 'powerpc64le-unknown-haiku',
 			Architectures.RISCV64: 'riscv64-unknown-haiku',
 			Architectures.SPARC: 'sparc64-unknown-haiku',
 			Architectures.X86: 'i586-pc-haiku',
