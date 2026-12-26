@@ -189,9 +189,10 @@ class BuildPlatformHaiku(BuildPlatform):
 		sysExit('cleanNonChrootBuildEnvironment() not supported on Haiku')
 
 	def _waitForPackageSelfLink(self, revisionedName, activated):
-		while True:
+		retries = 5
+		os.sync()
+		while retries > 0:
 			try:
-				time.sleep(0.5)
 				linkTarget = os.readlink('/packages/%s/.self'
 										 % revisionedName)
 				packagingFolder = revisionedName.split('-')[0]
@@ -199,12 +200,23 @@ class BuildPlatformHaiku(BuildPlatform):
 					= os.path.basename(linkTarget) == packagingFolder
 				if linkTargetIsPackagingFolder == activated:
 					return
-			except OSError:
+			except OSError as e:
+				# On Haiku we're mostly expecting 0x80006003 (B_ENTRY_NOT_FOUND) here.
+				# Otherwise leaving the print for now to see if something else comes up.
+				if sys.platform == 'haiku' and e.errno != -0x7FFF9FFD:
+					print('INFO: _waitForPackageSelfLink() got: %s' % e)
 				if not activated:
 					return
+
 			info('waiting for build package %s to be %s'
 				% (revisionedName, 'activated' if activated else 'deactivated'))
-			time.sleep(1)
+
+			time.sleep(0.5 / retries)
+			retries =- 1
+
+		if retries == 0:
+			raise Exception('_waitForPackageSelfLink() failed after 5 retries')
+
 
 # -- BuildPlatformUnix class --------------------------------------------------
 
