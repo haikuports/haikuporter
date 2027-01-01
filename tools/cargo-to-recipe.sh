@@ -237,6 +237,16 @@ eval "$(
 		s/ = /=/p
 	}' "$tempdir"/Cargo.toml
 )"
+if [ -z "$description" ]; then
+	# no metadata found in [package] section, try again in [workspace.package]
+	eval "$(
+		sed -n '/\[workspace\.package\]/,/^$/ {
+			/"""\|\[/d
+			s/-\(.*=\)/_\1/
+			s/ = /=/p
+		}' "$tempdir"/Cargo.toml
+)"
+fi
 cat <<EOF >"$tempdir/$portName-$version.recipe"
 SUMMARY="${description%.}"
 DESCRIPTION="$(
