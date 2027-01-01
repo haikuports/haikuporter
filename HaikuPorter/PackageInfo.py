@@ -114,6 +114,10 @@ class PackageInfo(object):
 					cls.hpkgCache[path] = entry
 				except EOFError:
 					break
+				except pickle.UnpicklingError:
+					# the cache is corrupt, prune it
+					prune = True
+					break
 
 		if prune:
 			with open(cls.hpkgCachePath, 'wb') as cacheFile:
